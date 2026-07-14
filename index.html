@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmoothBeatz - Nigerian Music Hub</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts & Custom CSS -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap');
+
+    :root {
+      --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-syne: "Syne", sans-serif;
+      --color-neon-green: #39ff14;
+      --color-bg-dark: #050505;
+      --color-panel-dark: rgba(18, 18, 18, 0.75);
+    }
+
+    body {
+      font-family: var(--font-sans);
+    }
+
+    h1, h2, .font-syne {
+      font-family: var(--font-syne);
+    }
+
+    /* Custom Scrollbar Styles */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050505;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #39ff14;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #32d611;
+    }
+
+    /* Glow styles */
+    .neon-glow {
+      text-shadow: 0 0 10px rgba(57, 255, 20, 0.6), 0 0 20px rgba(57, 255, 20, 0.3);
+    }
+
+    .box-neon-glow {
+      box-shadow: 0 0 15px rgba(57, 255, 20, 0.3), inset 0 0 10px rgba(57, 255, 20, 0.1);
+    }
+
+    .box-neon-glow-strong {
+      box-shadow: 0 0 25px rgba(57, 255, 20, 0.6);
+    }
+
+    .panel-blur {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+  </style>
+</head>
+<body class="bg-[#050505] text-white min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="border-b border-[#39ff14]/20 p-6 panel-blur bg-black/40 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <h1 class="text-3xl font-extrabold text-[#39ff14] neon-glow">SmoothBeatz</h1>
+      <span class="text-xs tracking-widest text-gray-400 uppercase">Naija Hot 100</span>
+    </div>
+  </header>
+
+  <!-- Main Playlist Interface -->
+  <main class="max-w-4xl mx-auto w-full p-6 flex-grow">
+    <div class="bg-[#121212]/75 panel-blur rounded-2xl p-6 border border-[#39ff14]/10 box-neon-glow">
+      <h2 class="text-xl font-bold mb-6 text-gray-200">Trending Tracks</h2>
+      
+      <!-- Song List Container -->
+      <div id="playlist" class="space-y-3">
+        <!-- Songs dynamically rendered by JavaScript -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Global Audio Player Widget -->
+  <footer class="border-t border-[#39ff14]/20 bg-black/95 panel-blur sticky bottom-0 p-6 box-neon-glow-strong">
+    <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      
+      <!-- Currently Playing Info -->
+      <div class="flex items-center gap-4 w-full md:w-1/3">
+        <div class="w-12 h-12 bg-gray-900 rounded-md border border-[#39ff14]/30 flex items-center justify-center text-xl font-bold text-[#39ff14]" id="player-art">
+          🎵
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 id="current-title" class="font-bold text-sm text-[#39ff14] truncate">Select a song</h3>
+          <p id="current-artist" class="text-xs text-gray-400 truncate">No track playing</p>
+        </div>
+      </div>
+
+      <!-- Controls & Progress -->
+      <div class="flex flex-col items-center gap-2 w-full md:w-1/3">
+        <div class="flex items-center gap-6">
+          <button onclick="prevSong()" class="text-gray-400 hover:text-[#39ff14] transition text-xl">⏮</button>
+          <button id="play-btn" onclick="togglePlay()" class="w-12 h-12 rounded-full bg-[#39ff14] text-black font-bold flex items-center justify-center shadow-lg hover:scale-105 transition text-lg">▶</button>
+          <button onclick="nextSong()" class="text-gray-400 hover:text-[#39ff14] transition text-xl">⏭</button>
+        </div>
+        <input type="range" id="progress-bar" class="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-[#39ff14]" value="0" max="100" onchange="setProgress(this.value)">
+      </div>
+
+      <!-- Volume Control -->
+      <div class="hidden md:flex items-center justify-end gap-2 w-1/3 text-gray-400">
+        <span>🔊</span>
+        <input type="range" class="w-20 h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-[#39ff14]" min="0" max="1" step="0.1" value="1" onchange="setVolume(this.value)">
+      </div>
+    </div>
+  </footer>
+
+  <!-- Web Audio Engine -->
+  <script>
+    // 1. NIGERIAN PLAYLIST DATA (Linked to real, public MP3 streams)
+    const playlist = [
+      {
+        title: "Calm Down",
+        artist: "Rema",
+        url: "https://audio.com/jamal-kerr/audio/rema-calm-down/download/mp3",
+        art: "R"
+      },
+      {
+        title: "Last Last",
+        artist: "Burna Boy",
+        url: "https://audio.com/jamal-kerr/audio/burna-boy-last-last/download/mp3",
+        art: "B"
+      },
+      {
+        title: "Love Nwantiti",
+        artist: "Ckay",
+        url: "https://archive.org/download/ckay-love-nwantiti-ah-ah-ah/Ckay%20-%20love%20nwantiti%20%28ah%20ah%20ah%29.mp3",
+        art: "C"
+      },
+      {
+        title: "Essence",
+        artist: "Wizkid ft. Tems",
+        url: "https://archive.org/download/wizkid-essence-ft.-tems/Wizkid%20-%20Essence%20ft.%20Tems.mp3",
+        art: "W"
+      }
+    ];
+
+    let currentSongIndex = 0;
+    let isPlaying = false;
+    const audio = new Audio();
+    // Allow cross-origin requests for Web Audio API if needed
+    audio.crossOrigin = "anonymous"; 
+
+    const playlistContainer = document.getElementById('playlist');
+    const playBtn = document.getElementById('play-btn');
+    const currentTitle = document.getElementById('current-title');
+    const currentArtist = document.getElementById('current-artist');
+    const playerArt = document.getElementById('player-art');
+    const progressBar = document.getElementById('progress-bar');
+
+    // Render Playlist
+    function initPlaylist() {
+      playlistContainer.innerHTML = '';
+      playlist.forEach((song, index) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between p-4 rounded-xl cursor-pointer transition border ${index === currentSongIndex ? 'bg-black border-[#39ff14]/40 box-neon-glow' : 'border-transparent hover:border-[#39ff14]/20 hover:bg-[#121212]'}`;
+        row.onclick = () => loadAndPlay(index);
+        
+        row.innerHTML = `
+          <div class="flex items-center gap-4">
+            <span class="text-gray-500 font-bold w-4">${index + 1}</span>
+            <div class="w-10 h-10 bg-gray-900 border border-[#39ff14]/20 rounded flex items-center justify-center text-[#39ff14] font-bold">
+              ${song.art}
+            </div>
+            <div>
+              <p class="font-semibold text-sm ${index === currentSongIndex ? 'text-[#39ff14]' : 'text-white'}">${song.title}</p>
+              <p class="text-xs text-gray-400">${song.artist}</p>
+            </div>
+          </div>
+          <span class="text-xs ${index === currentSongIndex ? 'text-[#39ff14]' : 'text-gray-500'}">${index === currentSongIndex && isPlaying ? 'Playing' : 'Play'}</span>
+        `;
+        playlistContainer.appendChild(row);
+      });
+    }
+
+    // Load track
+    function loadSong(index) {
+      currentSongIndex = index;
+      const song = playlist[currentSongIndex];
+      audio.src = song.url;
+      currentTitle.innerText = song.title;
+      currentArtist.innerText = song.artist;
+      playerArt.innerText = song.art;
+      initPlaylist();
+    }
+
+    // Play track
+    function playSong() {
+      isPlaying = true;
+      playBtn.innerText = '⏸';
+      audio.play().catch(e => console.log("Audio playback waiting for user click.", e));
+      initPlaylist();
+    }
+
+    // Pause track
+    function pauseSong() {
+      isPlaying = false;
+      playBtn.innerText = '▶';
+      audio.pause();
+      initPlaylist();
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        pauseSong();
+      } else {
+        playSong();
+      }
+    }
+
+    function prevSong() {
+      let index = currentSongIndex - 1;
+      if (index < 0) index = playlist.length - 1;
+      loadAndPlay(index);
+    }
+
+    function nextSong() {
+      let index = currentSongIndex + 1;
+      if (index >= playlist.length) index = 0;
+      loadAndPlay(index);
+    }
+
+    function loadAndPlay(index) {
+      loadSong(index);
+      playSong();
+    }
+
+    function setVolume(val) {
+      audio.volume = val;
+    }
+
+    function setProgress(val) {
+      if (audio.duration) {
+        const targetTime = (val / 100) * audio.duration;
+        audio.currentTime = targetTime;
+      }
+    }
+
+    // Update Progress Bar as song plays
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        const percent = (audio.currentTime / audio.duration) * 100;
+        progressBar.value = percent;
+      }
+    });
+
+    // Auto-play next track when ended
+    audio.addEventListener('ended', nextSong);
+
+    // Startup configuration
+    loadSong(0);
+  </script>
+</body>
+</html>
